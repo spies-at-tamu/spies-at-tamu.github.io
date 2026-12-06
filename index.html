@@ -59,7 +59,12 @@ fetch("https://spies-at-tamu.github.io/quantum-safe-tracker/data.json", { cache:
     if (!s.length) return;
     var p = s[s.length - 1], n = Math.round(p.ca_p256 * p.ok);
     var el = document.getElementById("qst-live");
-    el.textContent = "Latest scan (" + (d.scan_time || d.date) + "): " + n.toLocaleString("en-US") + " of " + p.ok.toLocaleString("en-US") + " sites still chain to a P-256 CA key.";
+    var t = d.scan_time_iso ? new Date(d.scan_time_iso) : null, when = d.scan_time || d.date;
+    if (t && !isNaN(t)) {
+      var z = ""; try { z = new Intl.DateTimeFormat("en-US", { timeZoneName: "short" }).formatToParts(t).filter(function (x) { return x.type === "timeZoneName"; })[0].value; } catch (e) {}
+      when = t.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) + ", " + t.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }) + (z ? " " + z : "");
+    }
+    el.textContent = "Latest scan (" + when + "): " + n.toLocaleString("en-US") + " of " + p.ok.toLocaleString("en-US") + " sites still chain to a P-256 CA key.";
     el.hidden = false;
   })
   .catch(function () {});
